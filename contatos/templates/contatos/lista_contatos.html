@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista Telefónica</title>
+</head>
+<body>
+    <h1>Lista Telefónica</h1>
+    <p>Bem-vindo, {{ request.user.username }}!</p>
+
+    <h2>Novo Contacto</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="nome" placeholder="Nome Completo" required>
+        <input type="email" name="email" placeholder="E-mail" required>
+        <input type="text" name="telefone" placeholder="Telefone" required>
+        <input type="text" name="observacao" placeholder="Observações (opcional)">
+        <button type="submit">Guardar</button>
+    </form>
+
+    <form method="get" action="{% url 'lista_contatos' %}">
+        <input type="text" name="q" value="{{ termo }}" placeholder="Pesquisar por nome ou telefone...">
+        <button type="submit">Pesquisar</button>
+        {% if termo %}
+            <a href="{% url 'lista_contatos' %}">Limpar</a>
+        {% endif %}
+    </form>
+    
+    {% if ultima_pesquisa %}
+        <p>Última pesquisa nesta sessão: <strong>{{ ultima_pesquisa }}</strong></p>
+    {% endif %}
+
+        <h2>Contactos Guardados</h2>
+    <ul>
+        {% for contato in contatos %}
+            <li>
+                <strong>{{ contato.nome }}</strong> — {{ contato.telefone }} ({{ contato.email }})
+                {% if contato.categoria %} [{{ contato.categoria.nome }}]{% endif %}
+                {% if contato.observacao %} — <em>{{ contato.observacao }}</em>{% endif %}
+                         
+
+
+                <a href="{% url 'editar_contato' contato.id %}">Editar</a>
+
+                <form method="post" action="{% url 'apagar_contato' contato.id %}" style="display:inline;" onsubmit="return confirm('Tem a certeza de que pretende apagar {{ contato.nome }}?');">
+                    {% csrf_token %}
+                    <button type="submit">Apagar</button>
+                </form>
+     
+            </li>
+        {% empty %}
+            <li>Ainda não há contactos registados.</li>
+        {% endfor %}
+    </ul>
+
+</body>
+</html>

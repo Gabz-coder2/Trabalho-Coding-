@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Contacto</title>
+</head>
+<body>
+    <h1>Editar Contacto</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Nome Completo:</label><br>
+        <input type="text" name="nome" value="{{ contato.nome }}" required><br><br>
+
+        <label>E-mail:</label><br>
+        <input type="email" name="email" value="{{ contato.email }}" required><br><br>
+
+        <label>Telefone:</label><br>
+        <input type="text" name="telefone" value="{{ contato.telefone }}" required><br><br>
+
+        <label>Data de Nascimento:</label><br>
+        <input type="date" name="data_nascimento" value="{{ contato.data_nascimento|date:'Y-m-d' }}"><br><br>
+
+        <label>Categoria:</label><br>
+        <select name="categoria">
+            {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if contato.categoria and contato.categoria.id == cat.id %}selected{% endif %}>
+                    {{ cat.nome }}
+                </option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Observações (opcional):</label><br>
+        <input type="text" name="observacao" value="{{ contato.observacao }}"><br><br>
+
+        <button type="submit">Guardar Alterações</button>
+        <a href="{% url 'lista_contatos' %}">Cancelar</a>
+    </form>
+</body>
+</html>
